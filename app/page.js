@@ -1,69 +1,111 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
 
-export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.js</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+
+
+const FLAGGER = () => {
+
+
+  const [terms, setTerms] = useState("");
+  const [analysis, setAnalysis] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+
+
+
+async function analyzeTerms() {
+  if (!terms.trim()) {
+    setError("Please paste your Terms and Conditions first.");
+    return;
+  }
+
+  setLoading(true);
+  setError("");
+  setAnalysis("");
+
+  try {
+    const response = await fetch("/api/analyse", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ terms }),
+    });
+
+    const result = await response.text();
+
+    console.log("Response status:", response.status);
+    console.log("Response body:", result);
+
+    let data;
+
+    try {
+      data = JSON.parse(result);
+    } catch {
+      throw new Error(
+        "The server returned an invalid response. Check your VS Code terminal."
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(data.error || "Analysis failed.");
+    }
+
+    setAnalysis(data.analysis);
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setLoading(false);
+  }
 }
+
+
+  return ( 
+
+
+
+    <>
+   <div className="maincontainer">
+
+
+     <div className="flagger">
+
+      <h1>
+
+ AI-powered Terms and Conditions Analyzer 
+      </h1>
+
+      <p>Paste Text Below to Get  Results</p>
+<textarea name="" id="" cols="50" rows="10"
+value={terms}
+  onChange={(e) => setTerms(e.target.value)}
+
+></textarea><br></br><br></br>
+      
+      
+ <button onClick={analyzeTerms} disabled={loading}>
+  {loading ? "ANALYZING..." : "ANALYZE"}
+</button>
+    </div>
+    
+    <div className="results">
+    <h2>ANALYSIS</h2>
+
+      {loading && <p>Analyzing your Terms and Conditions...</p>}
+
+  {error && <p>{error}</p>}
+
+{analysis && (
+  <div className="analysis-text">
+    <ReactMarkdown>{analysis}</ReactMarkdown>
+  </div>
+)}
+    </div>
+   </div>
+    </>
+   );
+}
+ 
+export default FLAGGER;
