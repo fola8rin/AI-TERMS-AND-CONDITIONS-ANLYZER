@@ -1,2 +1,1 @@
-
-The AI Terms and Conditions Analyzer is a web-based application designed to help users understand lengthy and complex Terms and Conditions documents with ease
+The AI Terms and Conditions Analyzer is a web-based application designed to help users understand lengthy and complex Terms and Conditions documents with ease. The system uses Artificial Intelligence (AI) to analyze uploaded or provided legal documents, identify important clauses, and present simplified explanations of their contents.
